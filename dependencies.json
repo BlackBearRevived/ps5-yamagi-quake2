@@ -6,7 +6,7 @@
   },
   "native_app": {
     "url": "https://github.com/BlackBearRevived/ps5-native-app-boilerplate.git",
-    "revision": "722f2227a8bb6fa2229120546995b6562552c752",
+    "revision": "be829be897f7d7176d863bca5f41ee6c8819e67c",
     "directory": ".deps/native-app"
   },
   "opengl_sdk": {

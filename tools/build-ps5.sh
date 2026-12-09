@@ -26,7 +26,7 @@ stage="$root/build/ps5-native-fixed"
 	printf 'missing PS5 native-app boilerplate: %s\n' "$template" >&2
 	exit 2
 }
-[[ $(git -C "$template" rev-parse HEAD) == 722f2227a8bb6fa2229120546995b6562552c752 ]]
+[[ $(git -C "$template" rev-parse HEAD) == be829be897f7d7176d863bca5f41ee6c8819e67c ]]
 git -C "$template" diff --exit-code HEAD -- >/dev/null
 [[ -x "$template/.deps/native/ps5-payload-sdk/bin/prospero-lld" ]] || {
 	printf 'missing cached PS5 payload SDK under %s/.deps/native\n' "$template" >&2
@@ -44,9 +44,10 @@ for directory in assets runtime sce_sys tooling tools; do
 	mkdir -p "$stage/$directory"
 	cp -a "$template/$directory/." "$stage/$directory/"
 done
-# The tested RELRO alignment fix is kept here until published upstream.
-(cd "$stage" && patch --batch --fuzz=0 -p1 -i "$root/patches/0003-native-relro-alignment.patch")
-# Import stubs below must be written only into this build's own SDK copy.
+# The boilerplate's build re-runs its dependency bootstrap, which replaces an SDK cache that
+# lacks its source stamp. Bring the cache up to date first so the stage keeps what it adds.
+bash "$template/tools/setup-native-dependencies.sh" >/dev/null
+# Import libraries below must be written only into this build's own SDK copy.
 cp -a "$template/.deps/native" "$stage/.deps/native"
 mkdir -p "$root/.deps/pacbrew"
 ln -s "$root/.deps/pacbrew" "$stage/.deps/pacbrew"
@@ -100,12 +101,8 @@ sed -i 's@"\$sdk_root/bin/prospero-lld" -T@"\$sdk_root/bin/prospero-lld" -L"\$sd
 
 sdk="$stage/.deps/native/ps5-payload-sdk"
 mkdir -p "$stage/build/native-imports"
-# The boilerplate's compiler wrapper runs PS5_CLANG: ccache, when it is installed.
-if command -v ccache >/dev/null && [[ -z ${PS5_CLANG:-} ]]; then
-	printf '#!/bin/sh\nexec ccache clang-18 "$@"\n' > "$stage/build/ccache-clang18"
-	chmod +x "$stage/build/ccache-clang18"
-	export PS5_CLANG="$stage/build/ccache-clang18"
-fi
+# The boilerplate's compiler wrapper routes through ccache by default; only fall back without it.
+command -v ccache >/dev/null || export USE_CCACHE=0
 # The official SDK ships complete import libraries for the Agc modules; they replace the
 # game's old hand-written stubs, which lack the symbols newer runtimes call.
 for library in libSceAgc.so libSceAgcDriver.so; do
