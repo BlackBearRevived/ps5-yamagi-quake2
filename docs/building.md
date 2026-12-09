@@ -21,7 +21,7 @@ the 120 Hz capability. A display that cannot show 120 Hz keeps presenting at 60 
 | Dependency | Pin |
 | --- | --- |
 | Yamagi 8.70 | `76e81f9f3fc3ed859006d81904bfeb6cb33fb525` |
-| Native app boilerplate | `722f2227a8bb6fa2229120546995b6562552c752` plus the tracked RELRO patch |
+| Native app boilerplate | `be829be897f7d7176d863bca5f41ee6c8819e67c` |
 | Public payload SDK / PacBrew SDL2 | `v0.42` / `v0.40.2`, archive hashes checked |
 | ps5-opengl SDK | `1.0.4` (archive `503dd4b6…`) |
 | SDK manifest | `0d432edc9d648d6e0cccb4d5eb3db8484f10ba4b075b5ccf23edda3251b66360` |
