@@ -7,7 +7,7 @@ SHELL := bash
 
 PS5_NATIVE_APP_TEMPLATE ?= $(abspath .deps/native-app)
 PS5_PAYLOAD_SDK ?= $(PS5_NATIVE_APP_TEMPLATE)/.deps/native/ps5-payload-sdk
-PS5_OPENGL_PREFIX ?= $(abspath .deps/game-sdk)
+PS5_OPENGL_PREFIX ?= $(abspath .deps/ps5-opengl/current)
 export PS5_NATIVE_APP_TEMPLATE PS5_PAYLOAD_SDK PS5_OPENGL_PREFIX
 
 .PHONY: help deps check smoke contract test native app package demo

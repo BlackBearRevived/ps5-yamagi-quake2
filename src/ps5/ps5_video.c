@@ -32,6 +32,7 @@
 #include <stdio.h>
 
 #include "ps5_opengl_display.h"
+#include "ps5_refresh.h"
 
 #define PS5_GL3_PLATFORM_VERSION 1
 #define PS5_NATIVE_WIDTH PS5_OPENGL_NATIVE_WIDTH
@@ -69,7 +70,7 @@ GLimp_Init(void)
 	cvar_t *mode = Cvar_Get("r_mode", "29", CVAR_ARCHIVE);
 	if (mode->value != 21 && mode->value != 25 && mode->value != 29)
 		Cvar_SetValue("r_mode", 29);
-	Com_Printf("PS5 video: 1080p, 1440p or 2160p at %d Hz\n", PS5_OPENGL_NATIVE_FPS);
+	Com_Printf("PS5 video: 1080p, 1440p or 2160p at %d Hz\n", PS5_YQ2_REFRESH_HZ);
 	return true;
 }
 
@@ -133,7 +134,7 @@ GLimp_GrabInput(qboolean grab)
 float
 GLimp_GetRefreshRate(void)
 {
-	return PS5_OPENGL_NATIVE_FPS;
+	return PS5_YQ2_REFRESH_HZ;
 }
 
 qboolean

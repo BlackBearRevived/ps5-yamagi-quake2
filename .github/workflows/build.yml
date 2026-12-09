@@ -74,8 +74,6 @@ jobs:
           fi
       - run: ccache --zero-stats
       - run: make deps
-      - name: Fetch the unchanged official demo archive from the release mirror
-        run: gh release download v0.1.0-alpha.3 --pattern q2-314-demo-x86.exe --dir .deps
       # tools/build-ps5.sh compiles through ccache whenever it is installed.
       - run: make package
       - name: Report compiler cache statistics

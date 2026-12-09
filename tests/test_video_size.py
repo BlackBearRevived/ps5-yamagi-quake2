@@ -49,9 +49,9 @@ viddef_t viddef;
 int main(void) {
     int w, h;
     assert(GLimp_Init());
-    assert(GLimp_GetRefreshRate() == PS5_OPENGL_NATIVE_FPS);
+    assert(GLimp_GetRefreshRate() == 120);
     rate.value = 75;
-    assert(GLimp_GetRefreshRate() == PS5_OPENGL_NATIVE_FPS);
+    assert(GLimp_GetRefreshRate() == 120);
     assert(GLimp_Init() && rate.value == 29);
     assert(GLimp_GetDesktopMode(&w, &h));
     assert(w == PS5_OPENGL_NATIVE_WIDTH && h == PS5_OPENGL_NATIVE_HEIGHT);
@@ -90,7 +90,9 @@ with tempfile.TemporaryDirectory() as temp:
     source = Path(temp) / 'video.c'
     output = Path(temp) / 'video'
     source.write_text(stub + code + test)
-    for width, height, fps in ((1920, 1080, 120), (2560, 1440, 120), (3840, 2160, 120)):
+    # The official SDK's header describes its 1080p60 startup mode; the game asks for 120 Hz itself.
+    (Path(temp) / 'ps5_refresh.h').write_text((root / 'src/ps5/ps5_refresh.h').read_text())
+    for width, height, fps in ((1920, 1080, 60), (2560, 1440, 60), (3840, 2160, 60)):
         (Path(temp) / 'ps5_opengl_display.h').write_text(
             f'#define PS5_OPENGL_NATIVE_WIDTH {width}\n'
             f'#define PS5_OPENGL_NATIVE_HEIGHT {height}\n'
