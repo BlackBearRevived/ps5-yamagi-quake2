@@ -6,8 +6,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Changelog
 
-## Unreleased
+## 0.3.0-alpha.1 — 2026-12-09
 
+- Build against the official PS5 OpenGL SDK 1.0.4, which switches size and refresh
+  rate at runtime, instead of the private frozen game SDK. The game asks for 120 Hz
+  before EGL starts; a display that cannot show it keeps presenting at 60 Hz.
+- Use the SDK's own Agc import libraries in place of the old hand-written stubs.
+- Publish the PS5 package (PKG), built and verified with ps5-pkgkit, next to the folder ZIP.
+- Fetch the official demo archive from Yamagi's mirror and check its pinned SHA-256.
+- Build nightly on main and keep the compiler cache snapshot fresh.
 - Show the native resolution as fixed in the Video menu, disable unsupported
   fullscreen changes, and avoid unnecessary mode restarts when applying settings.
 
