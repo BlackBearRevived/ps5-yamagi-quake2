@@ -5,12 +5,12 @@
     "directory": "upstream/yquake2"
   },
   "native_app": {
-    "url": "https://github.com/blackbearreloaded/ps5-native-app-boilerplate.git",
+    "url": "https://github.com/BlackBearRevived/ps5-native-app-boilerplate.git",
     "revision": "722f2227a8bb6fa2229120546995b6562552c752",
     "directory": ".deps/native-app"
   },
   "game_sdk": {
-    "repository": "blackbearreloaded/ps5-yamagi-quake2",
+    "repository": "BlackBearRevived/ps5-yamagi-quake2",
     "tag": "v0.2.0-alpha.1",
     "asset": "ps5-yamagi-sdk-120hz-v0.2.0-alpha.1.tar.gz",
     "directory": "ps5-yamagi-sdk-120hz-v0.2.0-alpha.1",
@@ -35,7 +35,7 @@
     "sha256": "8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da"
   },
   "opengl": {
-    "repository": "blackbearreloaded/ps5-opengl",
+    "repository": "BlackBearRevived/ps5-opengl",
     "revision": "32ca4d4e16c0f29d75b4ae82b74c2df6e1e067bf"
   }
 }
