@@ -34,7 +34,7 @@ Demo available by clicking the image below.
 ## Highlights
 
 - Based on Yamagi Quake II 8.70, with a native PS5 lifecycle and static GL3 renderer.
-- Powered by [PS5 OpenGL](https://github.com/blackbearreloaded/ps5-opengl), using a frozen optimized game SDK with complete sources and the game-specific runtime patches.
+- Powered by the official [PS5 OpenGL](https://github.com/BlackBearRevived/ps5-opengl) SDK 1.0.4, which switches size and refresh rate at runtime; the game asks for 120 Hz.
 - Choose **1920 × 1080**, **2560 × 1440** or **3840 × 2160**, all targeting **120 FPS**, with an FPS overlay at the top left.
 - Change resolution from the Video menu and keep your selection across launches. A fresh configuration defaults to 4K.
 - DualSense input is sampled independently of rendering, preserving short button presses.
@@ -149,8 +149,8 @@ Outputs: `dist/PPSA99007/`, `dist/PPSA99007.zip` and its checksum file.
 Packaging downloads the official demo from Yamagi's mirror, checks its pinned
 SHA-256, and includes unchanged game assets and original notices. It also restores pinned
 Yamagi and native-app sources, the public homebrew toolchain, PacBrew SDL2 and
-the [frozen game SDK](https://github.com/blackbearreloaded/ps5-yamagi-quake2/releases/tag/v0.2.0-alpha.1)
-built from PS5 OpenGL. Graphics binaries are release dependencies, not Git blobs.
+the pinned official [PS5 OpenGL SDK 1.0.4](https://github.com/BlackBearRevived/ps5-opengl/releases/tag/v1.0.4).
+Graphics binaries are release dependencies, not Git blobs.
 See [dependencies and source reproduction](docs/building.md).
 
 For host checks only:

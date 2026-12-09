@@ -5,26 +5,21 @@
     "directory": "upstream/yquake2"
   },
   "native_app": {
-    "url": "https://github.com/blackbearreloaded/ps5-native-app-boilerplate.git",
+    "url": "https://github.com/BlackBearRevived/ps5-native-app-boilerplate.git",
     "revision": "722f2227a8bb6fa2229120546995b6562552c752",
     "directory": ".deps/native-app"
   },
-  "game_sdk": {
-    "repository": "blackbearreloaded/ps5-yamagi-quake2",
-    "tag": "v0.2.0-alpha.1",
-    "asset": "ps5-yamagi-sdk-120hz-v0.2.0-alpha.1.tar.gz",
-    "directory": "ps5-yamagi-sdk-120hz-v0.2.0-alpha.1",
-    "sha256": "01e0df3f1ce138cbd25148038c88c9008236bac7f9f3aef9152af4553ecdfcaf",
-    "manifest_sha256": "e73d2a40c5c67bd15c6cf1805c2ec4890286e311811d0546f0656a36e267fa99",
-    "runtime_sha256": "f4641d706911fc5b72aa780efca52744bedf9173c6592a17815417abc90eeccf",
-    "base_source": "32ca4d4e16c0f29d75b4ae82b74c2df6e1e067bf",
-    "resolution": "3840x2160",
+  "opengl_sdk": {
+    "repository": "BlackBearRevived/ps5-opengl",
+    "version": "1.0.4",
+    "sha256": "503dd4b62b497b065caeb67655e3f7c949bd72f055f5d9da248c14f1d45653f3",
+    "manifest_sha256": "0d432edc9d648d6e0cccb4d5eb3db8484f10ba4b075b5ccf23edda3251b66360",
+    "refresh_hz": 120,
     "selectable_resolutions": [
       "1920x1080",
       "2560x1440",
       "3840x2160"
-    ],
-    "target_fps": 120
+    ]
   },
   "pacbrew": {
     "tag": "v0.40.2",
@@ -33,9 +28,5 @@
   "public_sdk": {
     "tag": "v0.42",
     "sha256": "8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da"
-  },
-  "opengl": {
-    "repository": "blackbearreloaded/ps5-opengl",
-    "revision": "32ca4d4e16c0f29d75b4ae82b74c2df6e1e067bf"
   }
 }

@@ -31,6 +31,7 @@
 #include "../../upstream/yquake2/src/common/header/common.h"
 #include "ps5_lifecycle.h"
 #include "ps5_opengl_display.h"
+#include "ps5_refresh.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,7 +58,7 @@ int main(void)
 {
     char *args[] = { "yquake2", "+set", "vid_renderer", "gl3",
         "+set", "vid_fullscreen", "1", "+set", "r_vsync", "1",
-        "+set", "vid_maxfps", PS5_STRINGIFY(PS5_OPENGL_NATIVE_FPS),
+        "+set", "vid_maxfps", PS5_STRINGIFY(PS5_YQ2_REFRESH_HZ),
 #ifdef YQ2_PS5_OPENING_BENCH
 #ifdef YQ2_PS5_MODE_BENCH
         "+set", "r_mode", "29",

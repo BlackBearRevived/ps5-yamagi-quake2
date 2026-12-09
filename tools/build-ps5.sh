@@ -7,7 +7,7 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 template=${PS5_NATIVE_APP_TEMPLATE:-"$root/.deps/native-app"}
-prefix=${PS5_OPENGL_PREFIX:-"$root/.deps/game-sdk"}
+prefix=${PS5_OPENGL_PREFIX:-"$root/.deps/ps5-opengl/current"}
 case "${YQ2_PS5_OPENING_BENCH:-0}" in
     0) app_definitions='YQ2_PS5 NO_SDL_GYRO' ;;
     1) app_definitions='YQ2_PS5 NO_SDL_GYRO YQ2_PS5_OPENING_BENCH=1 YQ2_PS5_RUN_SECONDS=45' ;;
@@ -106,16 +106,10 @@ if command -v ccache >/dev/null && [[ -z ${PS5_CLANG:-} ]]; then
 	chmod +x "$stage/build/ccache-clang18"
 	export PS5_CLANG="$stage/build/ccache-clang18"
 fi
-for stub in agc_link_stub agc_driver_link_stub; do
-	PS5_PAYLOAD_SDK="$sdk" sh "$stage/tooling/prospero-clang18" \
-		-std=c11 -O2 -fPIC -ffunction-sections -fdata-sections \
-		-c "$root/tooling/native/$stub.c" -o "$stage/build/native-imports/$stub.o"
-	case "$stub" in
-		agc_link_stub) soname=libSceAgc.prx; library=libSceAgc.so ;;
-		agc_driver_link_stub) soname=libSceAgcDriver.prx; library=libSceAgcDriver.so ;;
-	esac
-	"$sdk/bin/prospero-lld" --shared -soname "$soname" \
-		-o "$sdk/target/lib/$library" "$stage/build/native-imports/$stub.o"
+# The official SDK ships complete import libraries for the Agc modules; they replace the
+# game's old hand-written stubs, which lack the symbols newer runtimes call.
+for library in libSceAgc.so libSceAgcDriver.so; do
+	cp "$prefix/lib/$library" "$sdk/target/lib/$library"
 done
 
 mkdir -p "$stage/vendor"

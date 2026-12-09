@@ -6,6 +6,7 @@
 
 #include "ps5_egl.h"
 #include "ps5_opengl_display.h"
+#include "ps5_refresh.h"
 
 #include <EGL/eglext.h>
 
@@ -74,6 +75,15 @@ ps5_egl_open(ps5_egl_state_t *state, int swap_interval, int width, int height)
 	{
 		ps5_egl_log_error("eglSetDisplayModePS5");
 		ps5_egl_reset(state); /* No display initialization or resources to tear down. */
+		return 0;
+	}
+	/* Runtime-mode SDKs start at 60 Hz: ask for the game's rate before EGL starts. */
+	typedef EGLBoolean (EGLAPIENTRYP set_refresh_t)(EGLDisplay, EGLint);
+	set_refresh_t set_refresh = (set_refresh_t)eglGetProcAddress("eglSetDisplayRefreshPS5");
+	if (set_refresh && !set_refresh(state->display, PS5_YQ2_REFRESH_HZ))
+	{
+		ps5_egl_log_error("eglSetDisplayRefreshPS5");
+		ps5_egl_reset(state);
 		return 0;
 	}
 	if (!eglInitialize(state->display, &major, &minor))

@@ -74,8 +74,6 @@ jobs:
           fi
       - run: ccache --zero-stats
       - run: make deps
-      - name: Fetch the unchanged official demo archive from the release mirror
-        run: gh release download v0.1.0-alpha.3 --pattern q2-314-demo-x86.exe --dir .deps
       # tools/build-ps5.sh compiles through ccache whenever it is installed.
       - run: make package
       - name: Report compiler cache statistics
@@ -111,6 +109,16 @@ jobs:
               print(f"{archive}: {len(names)} entries, all 0777")
           PY
           sha256sum --check --strict PPSA99007.zip.sha256
+      # A pinned, hash-checked ps5-pkgkit release builds the PS5 package from the same app folder.
+      - name: Build and verify the PS5 package
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pkgkit"
+          "$RUNNER_TEMP/pkgkit/bin/python" -m pip install --no-index --no-deps --require-hashes \
+            'https://github.com/BlackBearRevived/ps5-pkgkit/releases/download/v0.3.0/ps5_pkgkit-0.3.0-py3-none-any.whl#sha256=71e087cb516503c3c47d255d7be665dfa4f9c858c8f47d78ad41b41f08c49759'
+          pkgkit="$RUNNER_TEMP/pkgkit/bin/ps5-pkgkit"
+          "$pkgkit" build dist/PPSA99007 -o dist/PPSA99007.pkg --level fast
+          "$pkgkit" verify dist/PPSA99007.pkg
+          (cd dist && sha256sum PPSA99007.pkg > PPSA99007.pkg.sha256 && cat PPSA99007.pkg.sha256)
       # Signed provenance: these files were built by this workflow from this commit. Anyone can check
       # a downloaded copy with `gh attestation verify <file> -R <owner>/<repo>`. Not for pull requests
       # (a fork's run cannot sign), and not in a private repository (the plan does not include it).
@@ -120,12 +128,15 @@ jobs:
         with:
           subject-path: |
             dist/PPSA99007.zip
+            dist/PPSA99007.pkg
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: PPSA99007-120hz
           path: |
             dist/PPSA99007.zip
             dist/PPSA99007.zip.sha256
+            dist/PPSA99007.pkg
+            dist/PPSA99007.pkg.sha256
           if-no-files-found: error
       - name: Publish verified demo packages to the requested release
         if: inputs.release_tag != ''
@@ -151,3 +162,11 @@ jobs:
           else
             gh release upload "$TAG" dist/PPSA99007.zip.sha256 --repo "$GITHUB_REPOSITORY"
           fi
+          # The PS5 package is added the same way: a file the release already has is kept.
+          for file in PPSA99007.pkg PPSA99007.pkg.sha256; do
+            if has "$file"; then
+              kept "$file"
+            else
+              gh release upload "$TAG" "dist/$file" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
