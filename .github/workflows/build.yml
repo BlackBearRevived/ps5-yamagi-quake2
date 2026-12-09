@@ -4,7 +4,8 @@
 
 name: Build
 on:
-  # A build on main is started by hand (Run workflow): pushes to main build nothing.
+  # A build on main is started by hand (Run workflow) or by the nightly schedule:
+  # pushes to main build nothing.
   pull_request:
   workflow_dispatch:
     inputs:
@@ -16,6 +17,11 @@ on:
         description: Also hand over this run's compiler cache as the build-cache snapshot (run it on main)
         type: boolean
         default: false
+  # Nightly on main. A pull request only restores caches saved on main, and GitHub drops a
+  # cache nobody used for a week, so without this main's caches went cold between manual
+  # runs and pull requests fell back to an old snapshot. It also refreshes that snapshot.
+  schedule:
+    - cron: "47 3 * * *"
 
 permissions:
   contents: read
@@ -32,7 +38,7 @@ jobs:
       - run: python3 tools/bootstrap.py --host-only
       - run: make test
   native:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     needs: host
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -81,10 +87,10 @@ jobs:
         run: ccache --show-stats
       # ccache compresses what it stores, so the snapshot is a plain tar.
       - name: Pack the compiler cache snapshot
-        if: github.event_name == 'workflow_dispatch' && inputs.snapshot
+        if: (github.event_name == 'workflow_dispatch' && inputs.snapshot) || github.event_name == 'schedule'
         run: tar -cf "$RUNNER_TEMP/ccache-clang18.tar" -C "$CCACHE_DIR" .
       - name: Upload the compiler cache snapshot
-        if: github.event_name == 'workflow_dispatch' && inputs.snapshot
+        if: (github.event_name == 'workflow_dispatch' && inputs.snapshot) || github.event_name == 'schedule'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ccache-snapshot
@@ -123,7 +129,7 @@ jobs:
       # a downloaded copy with `gh attestation verify <file> -R <owner>/<repo>`. Not for pull requests
       # (a fork's run cannot sign), and not in a private repository (the plan does not include it).
       - name: Attest the release files
-        if: github.event_name != 'pull_request' && !github.event.repository.private
+        if: github.event_name != 'pull_request' && github.event_name != 'schedule' && !github.event.repository.private
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
