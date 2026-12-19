@@ -104,6 +104,12 @@ jobs:
           fi
 
           python3 tools/deps.py outdated --json ${ONLY:+"$ONLY"} > "$RUNNER_TEMP/outdated.json"
+          python3 - "$RUNNER_TEMP/outdated.json" <<'PY'
+          import json, sys
+          for entry in json.load(open(sys.argv[1])):
+              if 'error' in entry:
+                  sys.exit(f"Could not check {entry['name']}: {entry['error']}")
+          PY
           mapfile -t names < <(python3 -c 'import json,sys; [print(e["name"]) for e in json.load(open(sys.argv[1])) if e.get("outdated")]' "$RUNNER_TEMP/outdated.json")
           if (( ${#names[@]} == 0 )); then
             echo "Every tracked dependency is current."
@@ -134,7 +140,7 @@ jobs:
           if (( ${#rows[@]} == 0 )); then
             echo "Nothing could be updated; held back:"
             cat "$RUNNER_TEMP/held.md"
-            exit 0
+            exit 1
           fi
 
           if (( ${#rows[@]} == 1 )); then

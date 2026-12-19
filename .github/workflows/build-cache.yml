@@ -34,8 +34,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          if gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name ccache-snapshot --dir snapshot; then
-            gh release upload build-cache "snapshot/ccache-clang18.tar" --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            echo "That run kept no ccache-snapshot (a manual run without the box ticked)."
+          set -euo pipefail
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+            --jq '[.artifacts[] | select(.name == "ccache-snapshot")] | length')
+          if [[ $count == 0 ]]; then
+            echo "This run did not request a compiler snapshot."
+            exit 0
           fi
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name ccache-snapshot --dir snapshot
+          tar -tf snapshot/ccache-clang18.tar >/dev/null
+          gh release upload build-cache snapshot/ccache-clang18.tar --clobber --repo "$GITHUB_REPOSITORY"
