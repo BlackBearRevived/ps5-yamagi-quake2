@@ -47,6 +47,7 @@ deps-bundle: source-deps
 
 lint:
 	$(DEPS) lint
+	python3 tools/check-version.py
 
 check:
 	bash tools/check.sh

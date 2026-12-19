@@ -148,7 +148,9 @@ See [building](docs/building.md) for the individual package targets.
 The [Build workflow](.github/workflows/build.yml) tests pull requests and
 builds a demo ZIP, verified PKG and source archive with SHA-256 checksums.
 It runs nightly and on manual dispatch. A push to `main` does not start a build.
-For a manual build, leave `release_tag` empty to keep the files as CI artifacts.
+The release tag must match `contentVersion` in [param.json](sce_sys/param.json)
+exactly, with no `v` prefix. The first [changelog](CHANGELOG.md) section uses
+that same version. For a manual build, leave `release_tag` empty to keep the files as CI artifacts.
 To add missing artifact and checksum pairs to an existing release, supply its
 tag. The workflow preserves existing files, release titles and notes.
 Public manual builds also attest the three archives. Console testing is separate.

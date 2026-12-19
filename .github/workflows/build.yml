@@ -45,6 +45,10 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.13'
+      - name: Check the PS5 version and release tag
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: python3 tools/check-version.py "$RELEASE_TAG"
       - run: make host-deps lint
       - name: Restore compiler cache
         id: compiler
@@ -104,13 +108,17 @@ jobs:
           set -euo pipefail
           cd dist
           python3 - PPSA99007.zip PPSA99007 <<'PY'
-          import sys, zipfile
+          import json, sys, zipfile
           archive, title = sys.argv[1:3]
           with zipfile.ZipFile(archive) as z:
               names = z.namelist()
               assert z.testzip() is None, "damaged entry"
               assert all(n.startswith(title + "/") for n in names), "entries outside the app folder"
               assert title + "/eboot.bin" in names, "no eboot.bin"
+              with open("../sce_sys/param.json") as source:
+                  expected = json.load(source)["contentVersion"]
+              packaged = json.loads(z.read(title + "/sce_sys/param.json"))["contentVersion"]
+              assert packaged == expected, f"ZIP contains {packaged}, expected {expected}"
               wrong = [i.filename for i in z.infolist() if (i.external_attr >> 16) & 0o777 != 0o777]
               assert not wrong, f"entries not stored as 0777: {wrong[:3]}"
               print(f"{archive}: {len(names)} entries, all 0777")

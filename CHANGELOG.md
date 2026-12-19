@@ -6,6 +6,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Changelog
 
+## 1.000.010
+
+- Accept OpenGL 4.6 contexts and keep frame timing reports in memory until renderer shutdown.
+- Pin build dependencies in a single manifest and verify the demo ZIP, PKG and source archive.
+- Use the PS5 content version for release tags.
+
 ## 0.3.0-alpha.1 — 2026-12-09
 
 - Build against the official PS5 OpenGL SDK 1.0.4, which switches size and refresh
