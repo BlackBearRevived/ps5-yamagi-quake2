@@ -48,6 +48,7 @@ _Noreturn void ps5_exit(int status)
 {
     /* The SDL PS5 entry uses this public native quit path. libc exit() is a
      * payload ABI import and produced SIGSYS in the observed game shutdown. */
+    printf("[yamagi-ps5] exit requested status=%d\n", status);
     fflush(NULL);
     int error = sceSystemServiceLoadExec("exit", NULL);
     printf("[yamagi-ps5] native exit returned status=%d error=%x\n", status, error);
@@ -84,13 +85,19 @@ int main(void)
     if (!file) { perror("[yamagi-ps5] save directory is not writable"); return 1; }
     int written = fputs("yamagi\n", file) >= 0;
     int closed = fclose(file) == 0;
-    if (!written || !closed || remove(probe) != 0) return 1;
+    if (!written || !closed || remove(probe) != 0)
+    {
+        printf("[yamagi-ps5] save directory write check failed\n");
+        return 1;
+    }
     setCustomCfgDir("yamagi");
     Q_strlcpy(datadir, "/app0/assets", sizeof(datadir));
     stdin_active = false;
     Sys_SetupFPU();
     ps5_frame_start();
     printf("[yamagi-ps5] assets=%s saves=%s renderer=gl3\n", datadir, save_dir);
+    printf("[yamagi-ps5] Qcommon_Init\n");
     Qcommon_Init((int)(sizeof(args) / sizeof(args[0])) - 1, args);
+    printf("[yamagi-ps5] Qcommon_Init returned\n");
     return 1; /* Qcommon_Init owns the engine loop and normal quit path. */
 }

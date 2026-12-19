@@ -125,6 +125,7 @@ ps5_record_present(void)
 	}
 #endif
 	if (presented_frames == 1) ps5_write_event("first-frame");
+#if YQ2_PS5_RUN_SECONDS > 0
 	if (presented_frames <= 5 || presented_frames % 120 == 0)
 		ps5_write_event("frame-progress");
 	if (presented_frames == 1 || presented_frames % 120 == 0)
@@ -132,4 +133,5 @@ ps5_record_present(void)
 		fflush(stdout);
 		fflush(stderr);
 	}
+#endif
 }

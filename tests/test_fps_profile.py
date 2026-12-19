@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as folder:
     body = screen.split('SCR_Framecounter(void)\n{\n#ifdef YQ2_PS5\n', 1)[1].split('#else', 1)[0]
     assert screen.index('SCR_Framecounter();') < screen.rindex('R_EndFrame();')
     gl3 = (root / 'src/ps5/ps5_gl3.c').read_text()
-    profile = gl3[gl3.index('static struct {'):gl3.index('#define PS5_REQUIRED_GL_FUNCTIONS')]
+    profile = gl3[gl3.index('struct frame_window {'):gl3.index('#define PS5_REQUIRED_GL_FUNCTIONS')]
     harness = r'''
 #include <assert.h>
 #include <stdio.h>
@@ -73,6 +73,24 @@ int main(void) {
     profile_frame(1000);
     assert(!profile.draws && !profile.draw_us && !profile.buffer_us && !profile.clear_us);
     for(unsigned i=0;i<5;++i) assert(profile.stage_us[i]==0);
+    // A stall between sampled frames must count, even if GL work is fast.
+    clock_us += 1700000;
+    profile_frame(200);
+    assert(profile.menu.frames == 1 && profile.menu.slow == 1);
+    assert(profile.menu.worst_us == 1700000 && profile.menu.swap_us == 200);
+    PS5_RenderStage(0);
+    clock_us += 8000;
+    PS5_RenderStage(1);
+    profile_frame(100);
+    assert(profile.game.frames == 1 && profile.game.elapsed_us == 8000);
+    assert(profile.game.slow == 0 && profile.menu.frames == 1);
+    FILE *receipt = tmpfile();
+    assert(receipt);
+    report_window(receipt, "3d", &profile.game);
+    rewind(receipt);
+    char line[256];
+    assert(fgets(line, sizeof(line), receipt) && strstr(line, "fps=125.00"));
+    fclose(receipt);
     int vertices[4] = {1,2,3,4};
     upload_count = 0;
     profile_buffer_data(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STREAM_DRAW);

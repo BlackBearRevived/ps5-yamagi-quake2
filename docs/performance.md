@@ -6,7 +6,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Performance at 120 Hz
 
-## Current results
+## Measuring the public SDK build
+
+The public PS5 OpenGL 1.0.4 SDK can return a 4.6 core context for the
+renderer's 3.3 request. Startup accepts 3.3 or newer and checks every required
+entry point. The historical measurements below used a different SDK.
+
+For an optional timing report, create an empty file at `/data/yq2-ps5.log`
+before launching. Try the menu and a map, then quit from within the game.
+Each renderer shutdown appends a summary. Closing from the system menu can
+skip the report. Normal play keeps the counters in memory. The timed
+benchmark builds retain progress events and detailed frame samples.
+
+Each interval runs from one completed swap to the next, including any
+intervening stalls. The first swap establishes the baseline. A frame with
+a 3D render stage counts as 3D, including in-game menus drawn over a map.
+Loading and display changes can affect these averages. The report counts
+intervals over 50 ms and records the longest interval in microseconds.
+The GL call timings measure CPU time inside those calls, including waits.
+
+### PS5 check on December 19, 2026
+
+A short console session with SDK 1.0.4 reported OpenGL 4.6 at 3840 x 2160
+with swap interval 1. The 681 2D intervals averaged 119.96 FPS with a
+9.29 ms maximum. The 1,494 3D intervals averaged 114.12 FPS, including
+one 633.94 ms interval. The other 1,493 averaged 119.84 FPS. The summary
+does not identify the cause of the long interval. The test build repeated
+the same counters during platform teardown, so these figures count the
+session once. The shutdown guard suppresses that duplicate.
+
+## Historical results
 
 The optimized 4K candidate reached **owner-reported 120 FPS throughout the
 tested areas**, including the initially stationary opening, underwater and

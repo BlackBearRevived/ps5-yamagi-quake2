@@ -42,7 +42,14 @@ static qboolean vsync_active;
 qboolean IsHighDPIaware = false;
 extern refimport_t ri;
 
+/* Keep complete intervals in memory. Disk I/O between frames can stall
+ * the next frame and used to be excluded from the sampled timings. */
+struct frame_window {
+	long long elapsed_us, worst_us, draw_us, buffer_us, clear_us, swap_us;
+	unsigned frames, slow;
+};
 static struct {
+	struct frame_window menu, game;
 	long long draw_us, buffer_us, clear_us, previous_us;
 	long long stage_start, stage_us[5];
 	unsigned draws, frames;
@@ -108,7 +115,22 @@ static void profile_frame(long long swap_us)
 {
 	long long now = Sys_Microseconds();
 	long long total = profile.previous_us ? now - profile.previous_us : 0;
+	if (total > 0)
+	{
+		struct frame_window *w = profile.stage_start ? &profile.game : &profile.menu;
+		w->frames++;
+		w->elapsed_us += total;
+		if (total > w->worst_us) w->worst_us = total;
+		if (total > 50000) w->slow++;
+		w->draw_us += profile.draw_us;
+		w->buffer_us += profile.buffer_us;
+		w->clear_us += profile.clear_us;
+		w->swap_us += swap_us;
+	}
+	profile.previous_us = now;
+	profile.stage_start = 0;
 	++profile.frames;
+#ifdef YQ2_PS5_OPENING_BENCH
 	if (profile.frames <= 10 || profile.frames % 60 == 0 || total > 1000000)
 	{
 		fprintf(stderr, "[yamagi-profile] frame=%u draws=%u total_us=%lld draw_us=%lld buffer_us=%lld clear_us=%lld swap_us=%lld world_us=%lld entities_us=%lld particles_us=%lld alpha_us=%lld post_us=%lld underwater=%d\n",
@@ -117,10 +139,19 @@ static void profile_frame(long long swap_us)
 			profile.stage_us[4], (r_newrefdef.rdflags & RDF_UNDERWATER) != 0);
 		fflush(stderr);
 	}
+#endif
 	profile.draw_us = profile.buffer_us = profile.clear_us = 0;
 	profile.draws = 0;
 	memset(profile.stage_us, 0, sizeof(profile.stage_us));
-	profile.previous_us = Sys_Microseconds();
+}
+
+static void report_window(FILE *file, const char *name, const struct frame_window *w)
+{
+	if (!w->frames) return;
+	fprintf(file, "[yamagi-window] %s frames=%u elapsed_us=%lld fps=%.2f worst_us=%lld over_50ms=%u mean_draw_us=%lld mean_buffer_us=%lld mean_clear_us=%lld mean_swap_us=%lld\n",
+		name, w->frames, w->elapsed_us, w->frames * 1000000.0 / w->elapsed_us,
+		w->worst_us, w->slow, w->draw_us / w->frames, w->buffer_us / w->frames,
+		w->clear_us / w->frames, w->swap_us / w->frames);
 }
 
 #define PS5_REQUIRED_GL_FUNCTIONS(X) \
@@ -274,11 +305,14 @@ GL3_InitContext(void *window_token)
 	const int *size = window_token;
 	if (size == NULL || !ps5_egl_open(&egl_state, 0, size[0], size[1]))
 		return false;
+	/* The official SDK exposes OpenGL 4.6 (core=46); a 4.x core context is a superset of
+	 * the 3.3 entry points this renderer loads. */
 	if (!gladLoadGLLoader((GLADloadproc)ps5_egl_get_proc_address) ||
-		GLVersion.major != 3 || GLVersion.minor < 3 ||
+		GLVersion.major < 3 || (GLVersion.major == 3 && GLVersion.minor < 3) ||
 		!ps5_gl3_check_required_functions())
 	{
-		Com_Printf("PS5: OpenGL 3.3 Core entry-point load failed\n");
+		Com_Printf("PS5: OpenGL 3.3 Core entry-point load failed (context %d.%d)\n",
+			GLVersion.major, GLVersion.minor);
 		ps5_egl_close(&egl_state);
 		return false;
 	}
@@ -318,9 +352,30 @@ GL3_GetDrawableSize(int *width, int *height)
 	}
 }
 
+static void report_session(void)
+{
+	/* Both renderer and platform teardown can close the same context. */
+	if (egl_state.context == EGL_NO_CONTEXT || !profile.frames) return;
+	/* Only append to an existing opt-in log, once the render loop stops. */
+	FILE *log = fopen("/data/yq2-ps5.log", "r+");
+	if (log)
+	{
+		if (fseek(log, 0, SEEK_END) == 0)
+		{
+			fprintf(log, "\n[yamagi-session] GL %d.%d %dx%d interval=%d\n",
+				GLVersion.major, GLVersion.minor, egl_state.width, egl_state.height,
+				egl_state.accepted_swap_interval);
+			report_window(log, "2d", &profile.menu);
+			report_window(log, "3d", &profile.game);
+		}
+		fclose(log);
+	}
+}
+
 void
 GL3_ShutdownContext(void)
 {
+	report_session();
 	if (!ps5_egl_close(&egl_state))
 	{
 		Com_Printf("PS5: EGL shutdown reported an error\n");

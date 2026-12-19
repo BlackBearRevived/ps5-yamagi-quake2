@@ -22,6 +22,7 @@ typedef unsigned GLuint;
 static struct { GLuint currentEBO, currentVAO, currentVBO, ppFBO; } gl3state;
 static int egl_state, close_ok=1, failures, closes, bound, bindings;
 static bool vsync_active;
+static void report_session(void) {}
 #define GL_ELEMENT_ARRAY_BUFFER 1
 #define Com_Printf(...) ((void)0)
 static int ps5_egl_close(int *state) { assert(state==&egl_state); ++closes; bound=0; return close_ok; }
