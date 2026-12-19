@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#include "../../upstream/yquake2/src/client/vid/header/ref.h"
+#include "../../third_party/yquake2/src/client/vid/header/ref.h"
 
 extern refexport_t GetRefAPI(refimport_t import);
 

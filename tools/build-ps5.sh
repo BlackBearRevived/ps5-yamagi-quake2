@@ -6,8 +6,8 @@
 set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-template=${PS5_NATIVE_APP_TEMPLATE:-"$root/.deps/native-app"}
-prefix=${PS5_OPENGL_PREFIX:-"$root/.deps/ps5-opengl/current"}
+template="$root/third_party/ps5-native-app-boilerplate"
+prefix="$root/.deps/ps5-opengl/release/sdk"
 case "${YQ2_PS5_OPENING_BENCH:-0}" in
     0) app_definitions='YQ2_PS5 NO_SDL_GYRO' ;;
     1) app_definitions='YQ2_PS5 NO_SDL_GYRO YQ2_PS5_OPENING_BENCH=1 YQ2_PS5_RUN_SECONDS=45' ;;
@@ -18,7 +18,7 @@ case "${YQ2_PS5_MODE_BENCH:-0}" in
     1) app_definitions='YQ2_PS5 NO_SDL_GYRO YQ2_PS5_OPENING_BENCH=1 YQ2_PS5_MODE_BENCH=1 YQ2_PS5_RUN_SECONDS=90' ;;
     *) echo 'YQ2_PS5_MODE_BENCH must be 0 or 1' >&2; exit 2 ;;
 esac
-patch_file="$root/patches/0001-ps5-static-gl3-lifecycle.patch"
+
 # Build in an isolated stage; dependencies and the upstream checkout stay intact.
 stage="$root/build/ps5-native-fixed"
 
@@ -26,14 +26,8 @@ stage="$root/build/ps5-native-fixed"
 	printf 'missing PS5 native-app boilerplate: %s\n' "$template" >&2
 	exit 2
 }
-[[ $(git -C "$template" rev-parse HEAD) == be829be897f7d7176d863bca5f41ee6c8819e67c ]]
-git -C "$template" diff --exit-code HEAD -- >/dev/null
-[[ -x "$template/.deps/native/ps5-payload-sdk/bin/prospero-lld" ]] || {
-	printf 'missing cached PS5 payload SDK under %s/.deps/native\n' "$template" >&2
-	exit 2
-}
-(cd "$prefix" && sha256sum --check --strict manifest.sha256 >/dev/null)
-git -C "$root/upstream/yquake2" apply --check "$patch_file"
+python3 "$root/tools/deps.py" verify --strict --group source --group native --group graphics --group pacbrew
+bash "$root/tools/setup-native-dependencies.sh" >/dev/null
 test -s "$root/src/ps5/ps5_main.c"
 
 [[ $(realpath -m -- "$stage") == "$root/build/ps5-native-fixed" ]] || exit 2
@@ -44,20 +38,20 @@ for directory in assets runtime sce_sys tooling tools; do
 	mkdir -p "$stage/$directory"
 	cp -a "$template/$directory/." "$stage/$directory/"
 done
-# The boilerplate's build re-runs its dependency bootstrap, which replaces an SDK cache that
-# lacks its source stamp. Bring the cache up to date first so the stage keeps what it adds.
-bash "$template/tools/setup-native-dependencies.sh" >/dev/null
-# Import libraries below must be written only into this build's own SDK copy.
-cp -a "$template/.deps/native" "$stage/.deps/native"
-mkdir -p "$root/.deps/pacbrew"
+# The stage consumes the same manifest as the outer build. Give it a private
+# SDK for its AGC imports and share only the verified zlib and PacBrew trees.
+cp "$root/deps.json" "$stage/"
+cp "$root/tools/"{deps.py,setup-native-dependencies.sh,setup-pacbrew-dependencies.sh} "$stage/tools/"
+mkdir -p "$stage/.deps/native" "$stage/third_party"
+cp -a "$root/.deps/native/ps5-payload-sdk" "$stage/.deps/native/"
+ln -s "$root/.deps/native/zlib" "$stage/.deps/native/zlib"
 ln -s "$root/.deps/pacbrew" "$stage/.deps/pacbrew"
-mkdir -p "$stage/upstream/yquake2"
-cp -a "$root/upstream/yquake2/." "$stage/upstream/yquake2/"
-git -C "$stage/upstream/yquake2" apply "$patch_file"
+ln -s "$root/third_party/yquake2" "$stage/third_party/yquake2"
+export DEPS_OFFLINE=1
 
 rm -rf -- "$stage/src"
 mkdir -p "$stage/src"
-cp -a "$stage/upstream/yquake2/src/." "$stage/src/"
+cp -a "$stage/third_party/yquake2/src/." "$stage/src/"
 rm -rf -- \
 	"$stage/src/backends/windows" \
 	"$stage/src/client/refresh/gl1" \

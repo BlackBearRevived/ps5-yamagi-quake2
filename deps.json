@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "about": "PS5 Yamagi Quake II build inputs. See docs/DEPENDENCIES.md.",
+  "mirror": null,
+  "dependencies": [
+    {
+      "name": "yquake2",
+      "kind": "git",
+      "url": "https://github.com/yquake2/yquake2.git",
+      "commit": "76e81f9f3fc3ed859006d81904bfeb6cb33fb525",
+      "path": "third_party/yquake2",
+      "track": {
+        "type": "branch",
+        "branch": "master"
+      },
+      "license": "GPL-2.0-or-later",
+      "purpose": "Game engine and GL3 renderer",
+      "groups": [
+        "source"
+      ]
+    },
+    {
+      "name": "ps5-native-app-boilerplate",
+      "kind": "git",
+      "url": "https://github.com/BlackBearRevived/ps5-native-app-boilerplate.git",
+      "commit": "be829be897f7d7176d863bca5f41ee6c8819e67c",
+      "path": "third_party/ps5-native-app-boilerplate",
+      "track": {
+        "type": "branch",
+        "branch": "main"
+      },
+      "license": "GPL-3.0-or-later",
+      "purpose": "Native build tools and runtime",
+      "groups": [
+        "source"
+      ]
+    },
+    {
+      "name": "ps5-payload-sdk",
+      "kind": "archive",
+      "version": "v0.42",
+      "url": "https://github.com/ps5-payload-dev/sdk/releases/download/{version}/ps5-payload-sdk.zip",
+      "sha256": "8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da",
+      "strip": 1,
+      "path": ".deps/native/ps5-payload-sdk",
+      "homepage": "https://github.com/ps5-payload-dev/sdk",
+      "license": "GPL-3.0-or-later; libc++ headers Apache-2.0 WITH LLVM-exception",
+      "purpose": "PS5 cross toolchain, headers and import stubs",
+      "groups": [
+        "native"
+      ]
+    },
+    {
+      "name": "zlib",
+      "kind": "archive",
+      "version": "1.3.2",
+      "url": "https://github.com/madler/zlib/releases/download/v{version}/zlib-{version}.tar.gz",
+      "mirrors": [
+        "https://zlib.net/fossils/zlib-{version}.tar.gz"
+      ],
+      "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+      "extract": false,
+      "path": ".deps/native/zlib/zlib-{version}.tar.gz",
+      "homepage": "https://zlib.net",
+      "track": {
+        "type": "tag",
+        "repo": "https://github.com/madler/zlib.git",
+        "pattern": "v1.*",
+        "strip_prefix": "v"
+      },
+      "bundle": true,
+      "license": "Zlib",
+      "purpose": "Compression for native packaging tools",
+      "groups": [
+        "native"
+      ]
+    },
+    {
+      "name": "ps5-opengl",
+      "kind": "archive",
+      "version": "1.0.4",
+      "url": "https://github.com/BlackBearRevived/ps5-opengl/releases/download/v{version}/ps5-opengl-sdk-{version}.tar.gz",
+      "sha256": "503dd4b62b497b065caeb67655e3f7c949bd72f055f5d9da248c14f1d45653f3",
+      "strip": 1,
+      "include": [
+        "ps5-opengl-sdk-{version}/sdk",
+        "ps5-opengl-sdk-{version}/LICENSE",
+        "ps5-opengl-sdk-{version}/LICENSES",
+        "ps5-opengl-sdk-{version}/THIRD_PARTY_NOTICES.md"
+      ],
+      "path": ".deps/ps5-opengl/release",
+      "homepage": "https://github.com/BlackBearRevived/ps5-opengl",
+      "track": {
+        "type": "tag",
+        "repo": "https://github.com/BlackBearRevived/ps5-opengl.git",
+        "pattern": "v*",
+        "strip_prefix": "v"
+      },
+      "license": "GPL-3.0-or-later; Mesa and the other parts it contains keep their licences",
+      "purpose": "OpenGL core renderer and EGL for PS5",
+      "groups": [
+        "graphics"
+      ],
+      "manifest_sha256": "0d432edc9d648d6e0cccb4d5eb3db8484f10ba4b075b5ccf23edda3251b66360"
+    },
+    {
+      "name": "pacbrew",
+      "kind": "archive",
+      "version": "v0.40.2",
+      "url": "https://github.com/ps5-payload-dev/pacbrew-repo/releases/download/{version}/ps5-payload-dev.tar.gz",
+      "sha256": "a85f65de418a8e6a898c6c3e3c870d50fff7618a200e4dd59ea9692af6ecec4d",
+      "strip": 3,
+      "include": [
+        "opt/ps5-payload-sdk/target/user/homebrew"
+      ],
+      "path": ".deps/pacbrew/sysroot",
+      "homepage": "https://github.com/ps5-payload-dev/pacbrew-repo",
+      "track": {
+        "type": "tag",
+        "repo": "https://github.com/ps5-payload-dev/pacbrew-repo.git",
+        "pattern": "v*"
+      },
+      "license": "SDL2 zlib license and individual port licenses",
+      "purpose": "SDL2 controller and audio support",
+      "groups": [
+        "pacbrew"
+      ]
+    },
+    {
+      "name": "ps5-pkgkit",
+      "kind": "archive",
+      "version": "0.3.0",
+      "url": "https://github.com/BlackBearRevived/ps5-pkgkit/releases/download/v{version}/ps5_pkgkit-{version}-py3-none-any.whl",
+      "sha256": "71e087cb516503c3c47d255d7be665dfa4f9c858c8f47d78ad41b41f08c49759",
+      "extract": false,
+      "path": ".deps/release/ps5_pkgkit-{version}-py3-none-any.whl",
+      "homepage": "https://github.com/BlackBearRevived/ps5-pkgkit",
+      "track": {
+        "type": "tag",
+        "repo": "https://github.com/BlackBearRevived/ps5-pkgkit.git",
+        "pattern": "v*",
+        "strip_prefix": "v"
+      },
+      "license": "GPL-3.0-or-later",
+      "purpose": "Builds the release PKG (release workflow only)",
+      "groups": [
+        "release"
+      ]
+    },
+    {
+      "name": "quake2-demo",
+      "kind": "archive",
+      "version": "3.14",
+      "url": "https://deponie.yamagi.org/quake2/idstuff/q2-314-demo-x86.exe",
+      "sha256": "7ace5a43983f10d6bdc9d9b6e17a1032ba6223118d389bd170df89b945a04a1e",
+      "extract": false,
+      "path": ".deps/q2-314-demo-x86.exe",
+      "license": "id Software demo license",
+      "purpose": "Playable demo data and original notices",
+      "groups": [
+        "demo"
+      ]
+    }
+  ]
+}

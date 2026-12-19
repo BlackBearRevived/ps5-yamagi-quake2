@@ -25,10 +25,10 @@ for line in (root / "assets/baseq2/yq2.cfg").read_text().splitlines():
     bindings[key] = action
 assert bindings == expected, bindings
 
-keyboard = (root / "upstream/yquake2/src/client/cl_keyboard.c").read_text()
+keyboard = (root / "third_party/yquake2/src/client/cl_keyboard.c").read_text()
 keys = keyboard.split("static char *gamepadbtns[] =", 1)[1].split("};", 1)[0]
 assert set(bindings) <= set(re.findall(r'"([^"\n]+)"', keys))
-frame = (root / "upstream/yquake2/src/common/frame.c").read_text()
+frame = (root / "third_party/yquake2/src/common/frame.c").read_text()
 config_order = frame.split("void Qcommon_ExecConfigs(", 1)[1].split("static qboolean", 1)[0]
 assert re.findall(r'exec ([a-z0-9.]+)\\n', config_order) == [
     "default.cfg", "yq2.cfg", "config.cfg", "autoexec.cfg"]

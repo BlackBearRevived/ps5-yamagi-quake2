@@ -15,10 +15,8 @@ relative = Path("src/backends/unix/system.c")
 with tempfile.TemporaryDirectory(prefix="yamagi-realpath-patch-") as folder:
     source = Path(folder) / relative
     source.parent.mkdir(parents=True)
-    shutil.copy2(root / "upstream/yquake2" / relative, source)
+    shutil.copy2(root / "third_party/yquake2" / relative, source)
     source.chmod(0o644)  # Preserve Git's source-file mode across WSL mounts.
-    subprocess.run(["git", "apply", f"--include={relative.as_posix()}",
-                    str(root / "patches/0001-ps5-static-gl3-lifecycle.patch")], cwd=folder, check=True)
     text = source.read_text()
 start = text.index("qboolean\nSys_Realpath(")
 end = text.index("\n}\n", start) + 3

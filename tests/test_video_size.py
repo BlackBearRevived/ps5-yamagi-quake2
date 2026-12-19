@@ -10,7 +10,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 code = (root / 'src/ps5/ps5_video.c').read_text().replace(
-    '#include "../../upstream/yquake2/src/client/vid/header/ref.h"', '')
+    '#include "../../third_party/yquake2/src/client/vid/header/ref.h"', '')
 stub = r'''
 #include <assert.h>
 #include <stdbool.h>

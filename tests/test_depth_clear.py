@@ -14,9 +14,7 @@ with tempfile.TemporaryDirectory() as folder:
     work = Path(folder)
     source = work / name
     source.parent.mkdir(parents=True)
-    source.write_bytes((root / 'upstream/yquake2' / name).read_bytes())
-    subprocess.run(['git', 'apply', '--include=' + name,
-                    str(root / 'patches/0001-ps5-static-gl3-lifecycle.patch')], cwd=work, check=True)
+    source.write_bytes((root / 'third_party/yquake2' / name).read_bytes())
     code = source.read_text()
     start = code.index('GL3_Clear(void)\n{')
     clear = code[start:code.index('\n}', start) + 2]

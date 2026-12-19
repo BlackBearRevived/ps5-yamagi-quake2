@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release to receive the playable demo folder ZIP and checksum (blank builds artifacts only)
+        description: Existing release to receive the ZIP, PKG, sources and checksums (blank builds artifacts only)
         type: string
         default: ''
       snapshot:
@@ -26,52 +26,52 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}-${{ inputs.release_tag || 'artifacts' }}
+  cancel-in-progress: false
+
 jobs:
-  host:
+  build:
     runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.release_tag || github.ref }}
-      - name: Install host dependencies
-        run: sudo apt-get update && sudo apt-get install -y clang libsdl2-dev libegl1-mesa-dev libgl1-mesa-dri glslang-tools
-      - run: python3 tools/bootstrap.py --host-only
-      - run: make test
-  native:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-    needs: host
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    # id-token and attestations are for the "Attest the release files" step only.
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
+    timeout-minutes: 30
     env:
-      GH_TOKEN: ${{ github.token }}
       CCACHE_DIR: ${{ github.workspace }}/.deps/ccache
       CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
-      - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y build-essential clang clang-18 lld-18 llvm-18 make ccache python3 python3-venv git gh pkg-config wget unzip libssl-dev libsdl2-dev libegl1-mesa-dev libgl1-mesa-dri glslang-tools
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+      - run: make host-deps lint
       - name: Restore compiler cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: compiler
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .deps/ccache
           key: ccache-${{ runner.os }}-${{ runner.arch }}-clang18-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ccache-${{ runner.os }}-${{ runner.arch }}-clang18-
+      # Restore only content-addressed archives. Fetch checks their hashes before extraction.
+      - name: Restore dependency downloads
+        id: deps-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .deps/downloads
+          key: deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('deps.json', 'patches/**', 'tools/deps.py') }}
+          restore-keys: |
+            deps-${{ runner.os }}-${{ runner.arch }}-
       # GitHub drops a cache nobody used for a week. When nothing was restored, start from the
       # snapshot kept as a file of the build-cache release; a manual run with "snapshot" ticked
       # hands over a new one.
       - name: Fetch the compiler cache snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(ls -A "$CCACHE_DIR" 2>/dev/null)" ]; then
-            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/build-cache/ccache-clang18.tar"
-            if curl -fsSL --retry 3 -o "$RUNNER_TEMP/ccache-clang18.tar" "$url"; then
+            if gh release download build-cache --repo "$GITHUB_REPOSITORY" --pattern ccache-clang18.tar --dir "$RUNNER_TEMP"; then
               mkdir -p "$CCACHE_DIR"
               tar -xf "$RUNNER_TEMP/ccache-clang18.tar" -C "$CCACHE_DIR"
               rm "$RUNNER_TEMP/ccache-clang18.tar"
@@ -79,18 +79,19 @@ jobs:
             fi
           fi
       - run: ccache --zero-stats
-      - run: make deps
-      # tools/build-ps5.sh compiles through ccache whenever it is installed.
-      - run: make package
+      - name: Fetch and verify the manifest
+        run: make deps deps-verify
+      - name: Check the SDK, run host tests and build ZIP, PKG and source bundle
+        run: DEPS_OFFLINE=1 make smoke pkg deps-bundle
       - name: Report compiler cache statistics
         if: always()
         run: ccache --show-stats
       # ccache compresses what it stores, so the snapshot is a plain tar.
       - name: Pack the compiler cache snapshot
-        if: (github.event_name == 'workflow_dispatch' && inputs.snapshot) || github.event_name == 'schedule'
+        if: github.ref == 'refs/heads/main' && !inputs.release_tag && (inputs.snapshot || github.event_name == 'schedule')
         run: tar -cf "$RUNNER_TEMP/ccache-clang18.tar" -C "$CCACHE_DIR" .
       - name: Upload the compiler cache snapshot
-        if: (github.event_name == 'workflow_dispatch' && inputs.snapshot) || github.event_name == 'schedule'
+        if: github.ref == 'refs/heads/main' && !inputs.release_tag && (inputs.snapshot || github.event_name == 'schedule')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ccache-snapshot
@@ -115,27 +116,27 @@ jobs:
               print(f"{archive}: {len(names)} entries, all 0777")
           PY
           sha256sum --check --strict PPSA99007.zip.sha256
-      # A pinned, hash-checked ps5-pkgkit release builds the PS5 package from the same app folder.
-      - name: Build and verify the PS5 package
+      - name: Verify package and source checksums
         run: |
-          python3 -m venv "$RUNNER_TEMP/pkgkit"
-          "$RUNNER_TEMP/pkgkit/bin/python" -m pip install --no-index --no-deps --require-hashes \
-            'https://github.com/BlackBearRevived/ps5-pkgkit/releases/download/v0.3.0/ps5_pkgkit-0.3.0-py3-none-any.whl#sha256=71e087cb516503c3c47d255d7be665dfa4f9c858c8f47d78ad41b41f08c49759'
-          pkgkit="$RUNNER_TEMP/pkgkit/bin/ps5-pkgkit"
-          "$pkgkit" build dist/PPSA99007 -o dist/PPSA99007.pkg --level fast
-          "$pkgkit" verify dist/PPSA99007.pkg
-          (cd dist && sha256sum PPSA99007.pkg > PPSA99007.pkg.sha256 && cat PPSA99007.pkg.sha256)
-      # Signed provenance: these files were built by this workflow from this commit. Anyone can check
-      # a downloaded copy with `gh attestation verify <file> -R <owner>/<repo>`. Not for pull requests
-      # (a fork's run cannot sign), and not in a private repository (the plan does not include it).
-      - name: Attest the release files
-        if: github.event_name != 'pull_request' && github.event_name != 'schedule' && !github.event.repository.private
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+          cd dist
+          sha256sum --check --strict PPSA99007.pkg.sha256 PPSA99007-source.tar.gz.sha256
+          tar -tzf PPSA99007-source.tar.gz > "$RUNNER_TEMP/sources"
+          grep -Fx PPSA99007-source/third_party/yquake2/src/common/frame.c "$RUNNER_TEMP/sources"
+          grep -Fx PPSA99007-source/third_party/ps5-native-app-boilerplate/Makefile "$RUNNER_TEMP/sources"
+      - name: Save verified downloads
+        if: github.ref == 'refs/heads/main' && !inputs.release_tag && steps.deps-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          subject-path: |
-            dist/PPSA99007.zip
-            dist/PPSA99007.pkg
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+          path: .deps/downloads
+          key: ${{ steps.deps-cache.outputs.cache-primary-key }}
+      - name: Save compiler cache
+        if: github.ref == 'refs/heads/main' && !inputs.release_tag
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .deps/ccache
+          key: ${{ steps.compiler.outputs.cache-primary-key }}
+      - name: Upload build
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: PPSA99007-120hz
           path: |
@@ -143,36 +144,44 @@ jobs:
             dist/PPSA99007.zip.sha256
             dist/PPSA99007.pkg
             dist/PPSA99007.pkg.sha256
+            dist/PPSA99007-source.tar.gz
+            dist/PPSA99007-source.tar.gz.sha256
           if-no-files-found: error
-      - name: Publish verified demo packages to the requested release
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: PPSA99007-120hz
+          path: dist
+      - name: Attest verified files
+        if: github.event.repository.private == false
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/PPSA99007.zip
+            dist/PPSA99007.pkg
+            dist/PPSA99007-source.tar.gz
+      - name: Add missing files to an existing release
         if: inputs.release_tag != ''
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          # The release must already exist; its title and notes are not touched.
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
-          TAG=$RELEASE_TAG
-          # A file the release already has is never replaced or removed. Only missing files are added.
-          existing=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-          has() { grep -Fxq -- "$1" <<< "$existing"; }
-          kept() { echo "::warning title=Release file not from this run::A release for $TAG already has $1; it was not replaced. It was not published by this run and may have no attestation."; }
-          if has PPSA99007.zip; then
-            kept PPSA99007.zip
-            # This run's checksum file describes this run's ZIP, not the one the release keeps.
-            if has PPSA99007.zip.sha256; then kept PPSA99007.zip.sha256; fi
-            exit 0
-          fi
-          gh release upload "$TAG" dist/PPSA99007.zip --repo "$GITHUB_REPOSITORY"
-          if has PPSA99007.zip.sha256; then
-            kept PPSA99007.zip.sha256
-          else
-            gh release upload "$TAG" dist/PPSA99007.zip.sha256 --repo "$GITHUB_REPOSITORY"
-          fi
-          # The PS5 package is added the same way: a file the release already has is kept.
-          for file in PPSA99007.pkg PPSA99007.pkg.sha256; do
-            if has "$file"; then
-              kept "$file"
-            else
-              gh release upload "$TAG" "dist/$file" --repo "$GITHUB_REPOSITORY"
+          set -euo pipefail
+          existing=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          for file in PPSA99007.zip PPSA99007.pkg PPSA99007-source.tar.gz; do
+            if grep -Fxq -e "$file" -e "$file.sha256" <<< "$existing"; then
+              echo "::warning::Keeping existing release files for $file"
+              continue
             fi
+            gh release upload "$RELEASE_TAG" "dist/$file" "dist/$file.sha256" --repo "$GITHUB_REPOSITORY"
           done

@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-headers = root / ".deps/pacbrew/v0.40.2/sysroot/user/homebrew/include/SDL2"
+headers = root / ".deps/pacbrew/sysroot/user/homebrew/include/SDL2"
 if not headers.is_dir():
     headers = Path('/usr/include/SDL2')
 input_test = r'''
@@ -59,10 +59,8 @@ with tempfile.TemporaryDirectory() as folder:
     relative = Path("src/server/sv_save.c")
     source = path / relative
     source.parent.mkdir(parents=True)
-    source.write_bytes((root / "upstream/yquake2" / relative).read_bytes())
+    source.write_bytes((root / "third_party/yquake2" / relative).read_bytes())
     source.chmod(0o644)
-    subprocess.run(["git", "apply", f"--include={relative.as_posix()}",
-                    str(root / "patches/0001-ps5-static-gl3-lifecycle.patch")], cwd=folder, check=True)
     branches = [s for s in re.findall(r"#ifdef YQ2_PS5\n(.*?)#else", source.read_text(), re.S)
                 if "ge->" in s]
     assert len(branches) == 4

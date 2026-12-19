@@ -27,7 +27,7 @@
  *
  */
 
-#include "../../upstream/yquake2/src/client/refresh/gl3/header/local.h"
+#include "../../third_party/yquake2/src/client/refresh/gl3/header/local.h"
 #include "ps5_egl.h"
 #include "ps5_lifecycle.h"
 

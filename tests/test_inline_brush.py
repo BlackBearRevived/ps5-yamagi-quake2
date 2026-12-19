@@ -15,9 +15,7 @@ with tempfile.TemporaryDirectory() as folder:
     work = Path(folder)
     path = work / name
     path.parent.mkdir(parents=True)
-    path.write_bytes((root / 'upstream/yquake2' / name).read_bytes())
-    subprocess.run(['git', 'apply', '--include='+name,
-                    str(root / 'patches/0001-ps5-static-gl3-lifecycle.patch')], cwd=work, check=True)
+    path.write_bytes((root / 'third_party/yquake2' / name).read_bytes())
     source = path.read_text()
     def function(name):
         start = source.index(name + '(')

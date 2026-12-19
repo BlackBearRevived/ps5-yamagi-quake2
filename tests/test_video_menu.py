@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-upstream = root / 'upstream/yquake2'
+upstream = root / 'third_party/yquake2'
 name = 'src/client/menu/videomenu.c'
 harness = r'''
 #include <assert.h>
@@ -107,8 +107,6 @@ with tempfile.TemporaryDirectory() as folder:
     source = work / name
     source.parent.mkdir(parents=True)
     shutil.copyfile(upstream / name, source)
-    subprocess.run(['git', 'apply', '--include=' + name,
-                    str(root / 'patches/0001-ps5-static-gl3-lifecycle.patch')], cwd=work, check=True)
     code = re.sub(r'#include "([^"]+)"', lambda match:
                   '#include "' + str((upstream / name).parent.joinpath(match[1]).resolve()) + '"',
                   source.read_text())

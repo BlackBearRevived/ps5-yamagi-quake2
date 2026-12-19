@@ -135,45 +135,23 @@ and independent decoding; fresh shell playback has not been checked on TV.
 Use Ubuntu 24.04 or WSL with Python 3.12 and Clang 18:
 
 ```bash
-sudo apt update
-sudo apt install build-essential clang clang-18 lld-18 llvm-18 make python3 python3-venv git gh \
-  pkg-config wget unzip libssl-dev libsdl2-dev libegl1-mesa-dev \
-  libgl1-mesa-dri glslang-tools
-
-gh auth login                    # authenticated GitHub release downloads
-make deps
-make package
+make host-deps
+make deps deps-verify
+make pkg deps-bundle
 ```
 
-Outputs: `dist/PPSA99007/`, `dist/PPSA99007.zip` and its checksum file.
-Packaging downloads the official demo from Yamagi's mirror, checks its pinned
-SHA-256, and includes unchanged game assets and original notices. It also restores pinned
-Yamagi and native-app sources, the public homebrew toolchain, PacBrew SDL2 and
-the pinned official [PS5 OpenGL SDK 1.0.4](https://github.com/BlackBearRevived/ps5-opengl/releases/tag/v1.0.4).
-Graphics binaries are release dependencies, not Git blobs.
-See [dependencies and source reproduction](docs/building.md).
+The [dependency guide](docs/DEPENDENCIES.md) describes the pins in
+[deps.json](deps.json), the patched sources and the offline build.
+For host checks alone, run `make test` after installing the host tools.
+See [building](docs/building.md) for the individual package targets.
 
-For host checks only:
-
-```bash
-python3 tools/bootstrap.py --host-only
-make test
-```
-
-The [Build workflow](.github/workflows/build.yml) runs host regressions on pull
-requests; a push to `main` starts nothing. Manual dispatch (Actions → Build →
-Run workflow) builds and uploads the native folder ZIP
-and its checksum using the frozen SDK release asset. Set the optional
-`release_tag` input to an existing release to publish the ZIP and checksum;
-leave it blank for CI artifacts only. A release's files come from that workflow
-run, built and attested there; none is attached by hand. The run adds the files
-the release does not have yet and leaves its title and notes as they are. A file
-the release already has is never replaced or removed: the run prints a warning
-that it did not come from this run, and ends green.
-A `PPSA99007.zip` built by the workflow can be checked with
-`gh attestation verify PPSA99007.zip -R blackbearreloaded/ps5-yamagi-quake2`
-(GitHub CLI); this covers releases built by GitHub Actions from now on, not earlier ones.
-Console testing is manual and separate.
+The [Build workflow](.github/workflows/build.yml) tests pull requests and
+builds a demo ZIP, verified PKG and source archive with SHA-256 checksums.
+It runs nightly and on manual dispatch. A push to `main` does not start a build.
+For a manual build, leave `release_tag` empty to keep the files as CI artifacts.
+To add missing artifact and checksum pairs to an existing release, supply its
+tag. The workflow preserves existing files, release titles and notes.
+Public manual builds also attest the three archives. Console testing is separate.
 
 ## Project layout
 
@@ -186,7 +164,7 @@ tooling/native/  Heap/runtime helpers, link stubs and linker configuration
 tools/           Dependency restoration, build, demo preparation and packaging
 tests/           Host regressions, shader checks and game-data validation
 docs/            Installation, build, performance and artwork sources
-upstream/        Pinned Yamagi checkout restored here; ignored by Git
+third_party/     Patched Yamagi and native boilerplate sources restored by deps.py
 .deps/           Downloaded build dependencies; ignored by Git
 ```
 

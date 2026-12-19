@@ -27,7 +27,7 @@
  *
  */
 
-#include "../../upstream/yquake2/src/client/vid/header/ref.h"
+#include "../../third_party/yquake2/src/client/vid/header/ref.h"
 
 #include <stdio.h>
 

@@ -11,15 +11,16 @@ from pathlib import Path, PurePosixPath
 import sys
 import tempfile
 import zipfile
-import urllib.request
+import deps
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from check_game_data import validate
 
-URL = "https://deponie.yamagi.org/quake2/idstuff/q2-314-demo-x86.exe"
+DEMO = deps.select(deps.load_manifest(), ["quake2-demo"])[0]
+URL = DEMO["url"]
+SHA256 = DEMO["sha256"]
 MD5 = "4d1cd4618e80a38db59304132ea0856c"
-SHA256 = "7ace5a43983f10d6bdc9d9b6e17a1032ba6223118d389bd170df89b945a04a1e"
 
 
 def prepare(archive, destination):
@@ -73,20 +74,16 @@ def prepare(archive, destination):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path, nargs='?', default=ROOT / '.deps/q2-314-demo-x86.exe', help=f"archive downloaded from {URL}")
+    parser.add_argument("archive", type=Path, nargs='?', default=deps.dep_path(DEMO), help=f"archive downloaded from {URL}")
     parser.add_argument('--download', action='store_true', help='download the pinned archive if missing')
     parser.add_argument("--destination", type=Path, default=ROOT / "data/baseq2")
     args = parser.parse_args()
     try:
         if args.download and not args.archive.exists():
-            args.archive.parent.mkdir(parents=True, exist_ok=True)
-            temporary = args.archive.with_suffix('.download')
-            with urllib.request.urlopen(URL, timeout=60) as response, temporary.open('wb') as output:
-                while chunk := response.read(1024 * 1024):
-                    output.write(chunk)
-            if hashlib.sha256(temporary.read_bytes()).hexdigest() != SHA256:
-                raise ValueError('download SHA-256 mismatch')
-            temporary.rename(args.archive)
+            if args.archive != deps.dep_path(DEMO):
+                raise ValueError("--download uses the manifest path")
+            with deps.manifest_lock():
+                deps.fetch(DEMO, deps.load_manifest())
         prepare(args.archive, args.destination)
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         parser.exit(1, f"FAIL: demo preparation: {error}\n")

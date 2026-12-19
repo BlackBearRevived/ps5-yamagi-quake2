@@ -110,7 +110,7 @@ mipmaps at a substantial performance cost.
 
 The frozen SDK is based on PS5 OpenGL
 `32ca4d4e16c0f29d75b4ae82b74c2df6e1e067bf` plus the included game runtime
-patches. Exact archive identities are in `dependencies.json`. Focused game
+patches. The current public SDK pins in `deps.json` supersede that build. Focused game
 regressions do not constitute a new full graphics CTS campaign.
 
 Every level, retail campaigns, expansions, multiplayer, long sessions,

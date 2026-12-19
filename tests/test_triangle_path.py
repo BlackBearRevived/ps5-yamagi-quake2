@@ -15,10 +15,8 @@ with tempfile.TemporaryDirectory() as folder:
     for path in paths:
         target = Path(folder) / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / 'upstream/yquake2' / path, target)
+        shutil.copyfile(root / 'third_party/yquake2' / path, target)
         target.chmod(0o644)
-    subprocess.run(['git', 'apply', *['--include=' + p for p in paths],
-                    str(root / 'patches/0001-ps5-static-gl3-lifecycle.patch')], cwd=folder, check=True)
     main, draw, image, surf = [(Path(folder) / p).read_text() for p in paths]
 
 def function(source, name):

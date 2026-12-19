@@ -28,7 +28,7 @@
 
 /* Native application entry. Desktop CLI/terminal setup stays in upstream main. */
 #define _POSIX_C_SOURCE 200809L
-#include "../../upstream/yquake2/src/common/header/common.h"
+#include "../../third_party/yquake2/src/common/header/common.h"
 #include "ps5_lifecycle.h"
 #include "ps5_opengl_display.h"
 #include "ps5_refresh.h"

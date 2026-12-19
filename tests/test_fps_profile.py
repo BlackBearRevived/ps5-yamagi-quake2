@@ -14,10 +14,8 @@ with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)
     source = path / relative
     source.parent.mkdir(parents=True)
-    source.write_bytes((root / 'upstream/yquake2' / relative).read_bytes())
+    source.write_bytes((root / 'third_party/yquake2' / relative).read_bytes())
     source.chmod(0o644)
-    subprocess.run(['git', 'apply', f'--include={relative.as_posix()}',
-                    str(root / 'patches/0001-ps5-static-gl3-lifecycle.patch')], cwd=folder, check=True)
     screen = source.read_text()
     body = screen.split('SCR_Framecounter(void)\n{\n#ifdef YQ2_PS5\n', 1)[1].split('#else', 1)[0]
     assert screen.index('SCR_Framecounter();') < screen.rindex('R_EndFrame();')
@@ -109,7 +107,7 @@ int main(void) {
 '''
     (path / 'test.c').write_text(harness)
     subprocess.run(['clang', '-std=gnu11', '-O2', '-fsanitize=address,undefined',
-                    '-I', str(root / 'upstream/yquake2/src/client/refresh/gl3/glad/include'),
+                    '-I', str(root / 'third_party/yquake2/src/client/refresh/gl3/glad/include'),
                     str(path / 'test.c'), '-o', str(path / 'test')], check=True)
     subprocess.run([str(path / 'test')], check=True)
 print('PASS: FPS overlay, timing, streaming uploads orphan before writing, static/empty uploads unchanged')

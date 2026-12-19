@@ -16,10 +16,8 @@ with tempfile.TemporaryDirectory() as folder:
     temp = Path(folder)
     path = temp / relative
     path.parent.mkdir(parents=True)
-    path.write_bytes((root / 'upstream/yquake2' / relative).read_bytes())
+    path.write_bytes((root / 'third_party/yquake2' / relative).read_bytes())
     path.chmod(0o644)
-    subprocess.run(['git', 'apply', f'--include={relative.as_posix()}',
-                    str(root / 'patches/0001-ps5-static-gl3-lifecycle.patch')], cwd=temp, check=True)
     source = path.read_text()
     names = ('vertexCommon3D', 'fragmentCommon3D', 'vertexSrcParticles',
              'fragmentSrcParticles', 'fragmentSrcParticlesSquare')
