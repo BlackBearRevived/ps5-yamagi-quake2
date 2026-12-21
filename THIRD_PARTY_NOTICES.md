@@ -63,9 +63,9 @@ included clean-room application runtime.
 | [yquake2](https://github.com/yquake2/yquake2) | — | commit `76e81f9f3fc3` | GPL-2.0-or-later | Game engine and GL3 renderer |
 | [ps5-native-app-boilerplate](https://github.com/BlackBearRevived/ps5-native-app-boilerplate) | — | commit `be829be897f7` | GPL-3.0-or-later | Native build tools and runtime |
 | [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) | v0.42 | SHA-256 `8cfbc7cd5811e719…` | GPL-3.0-or-later; libc++ headers Apache-2.0 WITH LLVM-exception | PS5 cross toolchain, headers and import stubs |
-| [zlib](https://zlib.net) | 1.3.2 | SHA-256 `bb329a0a2cd0274d…` | Zlib | Compression for native packaging tools |
+| [zlib](https://zlib.net) | 1.4 | SHA-256 `02dd159783677a74…` | Zlib | Compression for native packaging tools |
 | [ps5-opengl](https://github.com/BlackBearRevived/ps5-opengl) | 1.0.4 | SHA-256 `503dd4b62b497b06…` | GPL-3.0-or-later; Mesa and the other parts it contains keep their licences | OpenGL core renderer and EGL for PS5 |
-| [pacbrew](https://github.com/ps5-payload-dev/pacbrew-repo) | v0.40.2 | SHA-256 `a85f65de418a8e6a…` | SDL2 zlib license and individual port licenses | SDL2 controller and audio support |
+| [pacbrew](https://github.com/ps5-payload-dev/pacbrew-repo) | v0.41.1 | SHA-256 `e811bc2e4676c5bb…` | SDL2 zlib license and individual port licenses | SDL2 controller and audio support |
 | [ps5-pkgkit](https://github.com/BlackBearRevived/ps5-pkgkit) | 0.3.0 | SHA-256 `71e087cb516503c3…` | GPL-3.0-or-later | Builds the release PKG (release workflow only) |
 | [quake2-demo](https://deponie.yamagi.org/quake2/idstuff/q2-314-demo-x86.exe) | 3.14 | SHA-256 `7ace5a43983f10d6…` | id Software demo license | Playable demo data and original notices |
 <!-- END deps.json -->
