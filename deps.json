@@ -78,9 +78,9 @@
     {
       "name": "ps5-opengl",
       "kind": "archive",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "url": "https://github.com/BlackBearRevived/ps5-opengl/releases/download/v{version}/ps5-opengl-sdk-{version}.tar.gz",
-      "sha256": "503dd4b62b497b065caeb67655e3f7c949bd72f055f5d9da248c14f1d45653f3",
+      "sha256": "ca11089d998e1c3ec0a3005312152950c29959e9688b372f1f12bc75cad2e665",
       "strip": 1,
       "include": [
         "ps5-opengl-sdk-{version}/sdk",
@@ -101,7 +101,7 @@
       "groups": [
         "graphics"
       ],
-      "manifest_sha256": "0d432edc9d648d6e0cccb4d5eb3db8484f10ba4b075b5ccf23edda3251b66360"
+      "manifest_sha256": "d57c3aeabb914bce965211fadb0825ae47d2e69aa9097a0e29a4d9a5ac3d3e8d"
     },
     {
       "name": "pacbrew",

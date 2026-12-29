@@ -111,7 +111,7 @@ test -s "$compiler_runtime"
 	printf 'SEARCH_DIR("%s")\n' "$prefix/lib"
 	printf 'EXTERN(ps5_agc_gate2_run)\n'
 	printf 'GROUP (\n'
-	printf '  "%s"\n' "$prefix/lib/libPS5OpenGLCore33.a"
+	printf '  "%s"\n' "$prefix/lib/libPS5OpenGL.a"
 	printf '  "%s"\n' "$sdk/target/lib/libunwind.a"
 	printf '  "%s"\n' "$sdk/target/lib/libc++abi.a"
 	printf '  "%s"\n' "$sdk/target/lib/libc++.a"

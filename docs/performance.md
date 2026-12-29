@@ -8,9 +8,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Measuring the public SDK build
 
-The public PS5 OpenGL 1.0.4 SDK can return a 4.6 core context for the
-renderer's 3.3 request. Startup accepts 3.3 or newer and checks every required
-entry point. The historical measurements below used a different SDK.
+The build uses PS5 OpenGL SDK 1.0.5. The GL3 renderer requests a 3.3 core
+context, accepts newer versions including 4.6 and checks every required
+entry point at startup. The measurements below predate SDK 1.0.5.
 
 For an optional timing report, create an empty file at `/data/yq2-ps5.log`
 before launching. Try the menu and a map, then quit from within the game.

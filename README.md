@@ -34,7 +34,7 @@ Demo available by clicking the image below.
 ## Highlights
 
 - Based on Yamagi Quake II 8.70, with a native PS5 lifecycle and static GL3 renderer.
-- Powered by the official [PS5 OpenGL](https://github.com/BlackBearRevived/ps5-opengl) SDK 1.0.4, which switches size and refresh rate at runtime; the game asks for 120 Hz.
+- Built with [PS5 OpenGL SDK 1.0.5](https://github.com/BlackBearRevived/ps5-opengl/releases/tag/v1.0.5). The GL3 renderer accepts OpenGL 4.6 contexts and requests 120 Hz.
 - Choose **1920 × 1080**, **2560 × 1440** or **3840 × 2160**, all targeting **120 FPS**, with an FPS overlay at the top left.
 - Change resolution from the Video menu and keep your selection across launches. A fresh configuration defaults to 4K.
 - DualSense input is sampled independently of rendering, preserving short button presses.
