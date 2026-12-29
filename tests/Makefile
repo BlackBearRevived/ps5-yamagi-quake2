@@ -6,15 +6,18 @@
 SHELL := bash
 .DEFAULT_GOAL := all
 include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
-include $(PS5_OPENGL_PREFIX)/share/ps5-opengl-core33/ps5-opengl-core33.mk
+include $(PS5_OPENGL_PREFIX)/share/ps5-opengl/ps5-opengl.mk
 
-.PHONY: all
+.PHONY: all FORCE
 all: build/sdk-consumer.elf build/app_heap.o build/runtime_shims.o
 
 build:
 	mkdir -p $@
 
-build/sdk_consumer.o: tests/sdk_consumer.c tests/Makefile | build
+# An installed SDK can change in place and retain older archive timestamps.
+FORCE:
+
+build/sdk_consumer.o: tests/sdk_consumer.c tests/Makefile FORCE | build
 	$(CC) -std=c11 -Os -g -Wall -Wextra -Werror $(PS5_OPENGL_PUBLIC_CFLAGS) -c -o $@ $<
 
 build/sdk-consumer.elf: build/sdk_consumer.o
